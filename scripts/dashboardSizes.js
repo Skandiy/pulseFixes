@@ -295,6 +295,26 @@
     }
 
     function anchorResize(view) {
+        let snap;
+        view.$watch('resizing', active => {
+            snap?.cancel();
+            if (active || reducedMotion.matches) return;
+
+            // Пока Vue не вернул виджет в сетку, его размер совпадает с положением
+            // уголка. Даже при прежнем числе ячеек до границы может оставаться зазор.
+            const item = view.$el;
+            const from = item.getBoundingClientRect();
+            view.$nextTick(() => {
+                if (!item.isConnected || view.resizing) return;
+                const to = item.getBoundingClientRect();
+                if (Math.abs(from.width - to.width) < 1 && Math.abs(from.height - to.height) < 1) return;
+                snap = item.animate([
+                    { width: `${from.width}px`, height: `${from.height}px`, zIndex: 2 },
+                    { width: `${to.width}px`, height: `${to.height}px`, zIndex: 2 },
+                ], moveTiming);
+            });
+        });
+
         const onResize = view.onResize;
         let offsetX, offsetY;
         view.onResize = event => {
