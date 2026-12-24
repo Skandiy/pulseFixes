@@ -17,6 +17,10 @@
     "scripts/headerButtons.js",
     "scripts/darkTheme.js",
     {
+      "key": "diagnosticCssSetPropertyPatch",
+      "value": "scripts/dashboardSizes.js"
+    },
+    {
       "key": "diagnosticChatPanel",
       "value": "scripts/chat.js"
     },
@@ -27,6 +31,10 @@
     }
   ],
   "styles": [
+    {
+      "key": "diagnosticCssSetPropertyPatch",
+      "value": "styles/dashboardSizes.css"
+    },
     {
       "key": "diagnosticDarkThemeStyles",
       "value": "styles/darkThemeCustom.css"

@@ -1,0 +1,114 @@
+.stack-dashboard-widget {
+    position: relative;
+    padding: 4px 0;
+}
+
+.stack-dashboard-widget > .row:has(> .stack-dashboard-widget__drag) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 9;
+    width: max-content;
+    margin: 0 auto;
+    /* Перекрываем py-2 у Pulse, чтобы полоса не перехватывала клики по кнопкам. */
+    padding: 8px !important;
+}
+
+/* Пустая строка под заголовком календаря занимает 8px из-за pb-2. */
+.stack-dashboard-widget > .row:has(> a[href$="/owner/calendar"]) + .row.px-6.pb-2:empty {
+    display: none;
+}
+
+.stack-dashboard-widget .stack-calendar .row.mb-3.align-center:first-child {
+    min-height: 0 !important;
+
+    /* Без этого отступы кнопки «Сегодня» сохраняют высоту строки 44px. */
+    > .stack-styled-action-btn {
+        margin-block: 0 !important;
+    }
+}
+
+[data-trick-five-weeks] .stack-calendar-light__month-item > :last-child > .d-flex:nth-child(6):last-child {
+    display: none !important;
+}
+
+/* В недельном режиме высота списка по умолчанию зависит от содержимого. */
+.stack-dashboard-widget .stack-calendar > .flex-column:has(> .overflow-hidden > div > .container.text-center.noselect:only-child) {
+    height: 100%;
+}
+
+.stack-dashboard-widget .stack-calendar .overflow-hidden > div:has(> .container.text-center.noselect:only-child) {
+    display: flex;
+    flex-direction: column;
+
+    > .container {
+        margin-block: auto;
+
+        > .row:last-child {
+            margin-bottom: 0 !important;
+        }
+    }
+}
+
+.stack-dashboard-widget > .stack-dashboard-widget__resize {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    padding: 3px;
+}
+
+/* Меню столбцов остаётся в шапке даже при горизонтальной прокрутке. */
+[data-trick-issues] .stacktable .v-data-table__wrapper {
+    overflow-x: auto;
+
+    th.tdaction:has(.stacktable__more-btn) {
+        position: sticky;
+        right: 0;
+        z-index: 3;
+    }
+}
+
+/* До отпускания мыши все виджеты сохраняют размеры и место в сетке. */
+.stack-dashboard[data-trick-moving] {
+    /* Движение карточек не должно постоянно расширять область прокрутки.
+       Оставляем запас, чтобы карточка была видна за краем сетки. */
+    overflow: clip;
+    overflow-clip-margin: 100vmax;
+
+    > [data-trick-drag] .stack-dashboard-widget > .row:has(> .stack-dashboard-widget__drag) {
+        cursor: grabbing !important;
+    }
+
+    /* Изолируем отрисовку соседних карточек и таблиц с длинными списками,
+       чтобы при сдвиге не перерисовывать все строки. */
+    > .stack-dashboard__item {
+        contain: paint;
+        will-change: transform, opacity;
+    }
+
+    .v-data-table__wrapper {
+        contain: paint;
+        will-change: transform;
+    }
+
+    > .stack-dashboard__ghost,
+    > [data-trick-drag] {
+        transition: none !important;
+    }
+
+    > [data-trick-drag] {
+        z-index: 3;
+        opacity: 0.8;
+    }
+
+    > [data-trick-swap] {
+        opacity: 0.5;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        > .stack-dashboard__item:not([data-trick-drag]) {
+            transition: transform 180ms cubic-bezier(0.25, 0.55, 0.35, 1);
+        }
+    }
+}

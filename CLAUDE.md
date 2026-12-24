@@ -137,18 +137,18 @@ The core hooking mechanism. Overrides `JSON.parse`, `JSON.stringify`, and `Respo
 
 ### Note reply button (`scripts/noteReply.js`)
 
-Pulse hid the «Ответить» button on task comments behind a server flag: the notes tab asks
-`РеестрЗаметок.ПолучитьОграничения` and renders the button only when the result has `ответ: true`
-(`"can-reply": limits.ответ` in `IssuePage`). The rest of the reply flow is still in Pulse — the
-«Ответить *Автор*» header above the editor and the `заметки-ответ` field sent with
-`Заметки.вставить` — so the script only flips that flag and Pulse draws its own button.
+Pulse's `NotesTab` now passes a constant `can-reply=false` and omits the `click:reply` handler.
+It no longer calls `РеестрЗаметок.ПолучитьОграничения`. When `noteReplyButton` is on (the default),
+the script finds mounted `UserActivityNote` instances in the Vue tree and enables their native
+hover button for ordinary notes in `NotesTab`. Vue can reset the prop when refreshing a row.
 
-It patches the `responseText` / `response` getters of the one XHR whose request body asks for the
-limits, so it does not depend on listener order. It must stay **before `rules.js`** in
-`modules.json`: `rules.js` replaces `JSON.parse`/`JSON.stringify` and, in debug mode, writes ids into
-task payloads, so other responses must not go through them (if the order breaks, the script falls
-back to a clean `JSON` from a throwaway iframe). Controlled by the `noteReplyButton` setting
-(default on).
+Each tab keeps its own reply target. Clicking the arrow opens the existing editor. The reply
+header follows the original `NotesTab.vue` slot, including its Vuetify classes, the preview
+from `tab.cutString` and the close button calling `tab.closeEditor()`. The editor keeps its
+original save handler for ordinary notes. For a reply,
+the script uses Pulse's `StackAppContext` to submit `Заметки.вставить` with `заметки-ответ` in
+`params.запись`, then refreshes the list. Closing the editor or changing issues clears the target.
+When Pulse updates, check the Vue component names, slot owner, editor events and request shape.
 
 ### Event Planning module (`extension-src/event-planning/`)
 
@@ -170,7 +170,13 @@ Provides a registration API (`window.TrickPlusHeaderButtons.register()`) for oth
 
 ### Dark theme (`scripts/darkTheme.js` + `styles/darkTheme*.css`)
 
-Adds a theme toggle button via the header button system. Patches `CSSStyleDeclaration.prototype.setProperty` to fix dashboard widget height values.
+Adds a theme toggle button via the header button system.
+
+### Dashboard widgets (`scripts/dashboardSizes.js` + `styles/dashboardSizes.css`)
+
+The display setting for compact widgets keeps the existing `diagnosticCssSetPropertyPatch` storage key. The resize handle sits in the lower-right corner, freeing one grid row per widget. The script adjusts the minimum heights in the Pulse dashboard model and resize preview. It allows 5 rows for time tracking, 10 for the vertical calendar and 9 for the horizontal calendar. Pulse still controls placement, width and saving.
+
+During a drag, the extension pauses Vue rendering for the dashboard and its children. It previews placement on a copy of the layout and moves the existing cards with CSS transforms. Only a completed move updates Pulse. Both dropping and cancelling resume rendering so any pending data updates become visible.
 
 ### Chat panel (`scripts/chat.js`)
 

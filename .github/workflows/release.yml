@@ -67,8 +67,8 @@ jobs:
 
       - name: Build CRX
         run: |
-          mkdir -p dist
-          crx3 pack "$GITHUB_WORKSPACE" \
+          node tools/pack-extension.mjs --skip-build --no-zip
+          crx3 "$GITHUB_WORKSPACE/dist/trick-plus-${{ steps.manifest.outputs.version }}" \
             -o "$GITHUB_WORKSPACE/dist/pulse-fix.crx" \
             -p "$GITHUB_WORKSPACE/pulse-fix.pem"
 

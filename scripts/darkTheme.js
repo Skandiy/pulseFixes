@@ -1,37 +1,5 @@
 (() => {
     const THEME_STORAGE_KEY = 'trickPlus.theme';
-    const DASHBOARD_SET_PROPERTY_PATCHED = '__trickPlusDashboardSetPropertyPatched';
-
-    function isSettingEnabled(settings, key) {
-        return settings?.[key] !== false;
-    }
-
-    function patchDashboardStyleSetProperty() {
-        const styleProto = CSSStyleDeclaration.prototype;
-        if (styleProto[DASHBOARD_SET_PROPERTY_PATCHED]) {
-            return;
-        }
-
-        const origSetProperty = styleProto.setProperty;
-        Object.defineProperty(styleProto, DASHBOARD_SET_PROPERTY_PATCHED, {
-            value: true,
-            configurable: true
-        });
-
-        styleProto.setProperty = function(name, value, priority) {
-            if (name === '--stack-dashboard_h') {
-                if (this.cssText == '--stack-dashboard_y: 7; --stack-dashboard_h: 13; --stack-dashboard_x: 10; --stack-dashboard_w: 3; --stack-dashboard_min-w: 441.5px; --stack-dashboard_min-h: 613px;') {
-                    value = '11';
-                }
-
-                if (this.cssText == '--stack-dashboard_y: 7; --stack-dashboard_h: 11; --stack-dashboard_x: 10; --stack-dashboard_w: 3; --stack-dashboard_min-w: 441.5px; --stack-dashboard_min-h: 613px;') {
-                    value = '11';
-                }
-            }
-
-            return origSetProperty.call(this, name, value, priority);
-        };
-    }
 
     if (document.readyState === 'complete') {
         _();
@@ -90,10 +58,6 @@
 
         getPulseSettings()
             .then((settings) => {
-                if (isSettingEnabled(settings, 'diagnosticCssSetPropertyPatch')) {
-                    patchDashboardStyleSetProperty();
-                }
-
                 if (!!settings.changeTheme) {
                     addThemeBtn()
                     themeSet()
