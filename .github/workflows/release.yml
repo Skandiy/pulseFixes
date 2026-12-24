@@ -1,9 +1,8 @@
 name: Build & Release Extension
 
 on:
-  push:
-    branches:
-      - master
+  # Automatic builds and releases are disabled; keep the workflow for optional manual use.
+  workflow_dispatch:
 
 permissions:
   contents: write
